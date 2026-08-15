@@ -1,0 +1,3 @@
+c92d3ff4557abe6253e11787d77c946a3511233ccd05c1081d0a9cbac9036bed  catchai-0.0.5-cp311-abi3-linux_aarch64.whl
+d09aed2103df6ed99941a02b05ab1034dbd8c3e1922f2dd7251dbb88da0d5584  catchai-0.0.5-cp311-abi3-linux_x86_64.whl
+684a79e22af9e7fc2b468e67749f54c448427af688e091841a8702f4ec4fa7f6  catchai-0.0.5-cp311-abi3-macosx_10_9_universal2.whl
