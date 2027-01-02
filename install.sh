@@ -217,6 +217,35 @@ else
             | head -1 \
             | extract_json_string_field "browser_download_url")
 
+        if [ -z "$WHEEL_URL" ] && [ -z "$VERSION_PIN" ]; then
+            # The newest release can be without a package for this machine (some
+            # are built for Linux x86_64 only): take the newest release that has one.
+            OLDER=$(curl -fsSL "https://api.github.com/repos/$REPO/releases?per_page=50" 2>/dev/null \
+                | "$PYTHON" -c '
+import json, sys
+machine, abi = sys.argv[1], sys.argv[2]
+try:
+    releases = json.load(sys.stdin)
+except ValueError:
+    releases = []
+for release in releases if isinstance(releases, list) else []:
+    if not isinstance(release, dict) or release.get("draft") or release.get("prerelease"):
+        continue
+    for asset in release.get("assets") or []:
+        name = str(asset.get("name", ""))
+        if name.endswith(".whl") and machine in name and abi in name:
+            print(release.get("tag_name", ""), asset.get("browser_download_url", ""))
+            sys.exit(0)
+' "$WHEEL_MACHINE" "$ABI_TAG" 2>/dev/null || echo "")
+            OLDER_TAG="${OLDER%% *}"
+            OLDER_URL="${OLDER#* }"
+            if [ -n "$OLDER_TAG" ] && [[ "$OLDER_URL" == "https://github.com/$REPO/releases/download/"* ]]; then
+                echo "  $RELEASE_TAG has no package for $PLATFORM/$MACHINE: installing $OLDER_TAG, the newest release that has one."
+                RELEASE_TAG="$OLDER_TAG"
+                WHEEL_URL="$OLDER_URL"
+            fi
+        fi
+
         if [ -z "$WHEEL_URL" ]; then
             echo ""
             echo "ERROR: No wheel found for Python $PYTHON_VERSION on $PLATFORM/$MACHINE"
